@@ -7,6 +7,7 @@ in `SecretStr` and never exposed in logs or database records.
 
 from __future__ import annotations
 
+import os
 import platform
 from functools import lru_cache
 from pathlib import Path
@@ -16,7 +17,22 @@ from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Resolve the repository root: backend/app/core/config.py -> dev-setup-agent/
+BACKEND_ROOT: Path = Path(__file__).resolve().parents[2]
 PROJECT_ROOT: Path = Path(__file__).resolve().parents[3]
+IS_VERCEL: bool = bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV"))
+
+
+def _default_catalog_path() -> Path:
+    root_catalog = PROJECT_ROOT / "config" / "software_catalog.yaml"
+    if root_catalog.exists():
+        return root_catalog
+    return Path(__file__).resolve().parent / "software_catalog.yaml"
+
+
+def _default_writable_dir(subpath: str) -> Path:
+    if IS_VERCEL:
+        return Path("/tmp") / subpath
+    return PROJECT_ROOT / subpath
 
 
 def detect_os() -> Literal["windows", "linux", "macos", "unknown"]:
@@ -53,10 +69,14 @@ class Settings(BaseSettings):
 
     # Filesystem paths
     project_root: Path = Field(default=PROJECT_ROOT)
-    database_path: Path = Field(default=PROJECT_ROOT / "devsetup.db")
-    catalog_path: Path = Field(default=PROJECT_ROOT / "config" / "software_catalog.yaml")
-    logs_dir: Path = Field(default=PROJECT_ROOT / "logs")
-    default_workspace_dir: Path = Field(default=Path.home() / "DevSetupProjects")
+    database_path: Path = Field(
+        default_factory=lambda: Path("/tmp/devsetup.db") if IS_VERCEL else PROJECT_ROOT / "devsetup.db"
+    )
+    catalog_path: Path = Field(default_factory=_default_catalog_path)
+    logs_dir: Path = Field(default_factory=lambda: _default_writable_dir("logs"))
+    default_workspace_dir: Path = Field(
+        default_factory=lambda: Path("/tmp/DevSetupProjects") if IS_VERCEL else Path.home() / "DevSetupProjects"
+    )
 
     # Backend server
     backend_host: str = Field(default="127.0.0.1")

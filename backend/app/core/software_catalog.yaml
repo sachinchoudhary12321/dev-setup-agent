@@ -1,0 +1,278 @@
+# =============================================================================
+# DevSetup AI - Allowlisted Software & Environment Catalog
+# SECURITY: Only package IDs and predefined commands listed in this file are
+# permitted for installation. The LLM cannot invent arbitrary commands or IDs.
+# =============================================================================
+
+version: "1.0"
+
+packages:
+  python:
+    id: python
+    name: "Python 3.12"
+    category: runtime
+    description: "Python interpreter, standard library, and pip package manager."
+    package_manager: winget
+    package_id: "Python.Python.3.12"
+    source: winget
+    version: "3.12"
+    estimated_disk_mb: 180
+    requires_admin: false
+    dependencies: []
+    install_commands:
+      windows:
+        - ["winget", "install", "--id", "Python.Python.3.12", "-e", "--accept-package-agreements", "--accept-source-agreements"]
+      linux:
+        - ["sudo", "apt-get", "install", "-y", "python3", "python3-venv", "python3-pip"]
+      macos:
+        - ["brew", "install", "python@3.12"]
+    verify_commands:
+      windows:
+        - ["python", "--version"]
+    rollback_guidance: "Uninstall via Windows Settings > Apps > Python 3.12 or run: winget uninstall --id Python.Python.3.12 -e"
+
+  vscode:
+    id: vscode
+    name: "Visual Studio Code"
+    category: ide
+    description: "Lightweight, extensible source code editor with integrated terminal and debugging."
+    package_manager: winget
+    package_id: "Microsoft.VisualStudioCode"
+    source: winget
+    version: "latest"
+    estimated_disk_mb: 420
+    requires_admin: false
+    dependencies: []
+    install_commands:
+      windows:
+        - ["winget", "install", "--id", "Microsoft.VisualStudioCode", "-e", "--accept-package-agreements", "--accept-source-agreements"]
+      linux:
+        - ["sudo", "snap", "install", "code", "--classic"]
+      macos:
+        - ["brew", "install", "--cask", "visual-studio-code"]
+    verify_commands:
+      windows:
+        - ["code", "--version"]
+    rollback_guidance: "Uninstall via Windows Settings > Apps > Microsoft Visual Studio Code or run: winget uninstall --id Microsoft.VisualStudioCode -e"
+
+  jdk:
+    id: jdk
+    name: "Eclipse Temurin JDK 21"
+    category: runtime
+    description: "OpenJDK 21 distribution including javac compiler and Java runtime."
+    package_manager: winget
+    package_id: "EclipseAdoptium.Temurin.21.JDK"
+    source: winget
+    version: "21 LTS"
+    estimated_disk_mb: 350
+    requires_admin: true
+    dependencies: []
+    install_commands:
+      windows:
+        - ["winget", "install", "--id", "EclipseAdoptium.Temurin.21.JDK", "-e", "--accept-package-agreements", "--accept-source-agreements"]
+      linux:
+        - ["sudo", "apt-get", "install", "-y", "openjdk-21-jdk"]
+      macos:
+        - ["brew", "install", "openjdk@21"]
+    verify_commands:
+      windows:
+        - ["java", "-version"]
+        - ["javac", "-version"]
+    rollback_guidance: "Uninstall via Windows Settings > Apps > Eclipse Temurin JDK 21 or run: winget uninstall --id EclipseAdoptium.Temurin.21.JDK -e"
+
+  cpp_gcc:
+    id: cpp_gcc
+    name: "WinLibs GCC (MinGW-w64)"
+    category: compiler
+    description: "GCC C/C++ compiler toolchain (g++, gcc, gdb) for Windows."
+    package_manager: winget
+    package_id: "BrechtSanders.WinLibs.POSIX.UCRT"
+    source: winget
+    version: "14.x"
+    estimated_disk_mb: 650
+    requires_admin: false
+    dependencies: []
+    install_commands:
+      windows:
+        - ["winget", "install", "--id", "BrechtSanders.WinLibs.POSIX.UCRT", "-e", "--accept-package-agreements", "--accept-source-agreements"]
+      linux:
+        - ["sudo", "apt-get", "install", "-y", "g++", "gdb"]
+      macos:
+        - ["xcode-select", "--install"]
+    verify_commands:
+      windows:
+        - ["g++", "--version"]
+    rollback_guidance: "Uninstall via Windows Settings > Apps or run: winget uninstall --id BrechtSanders.WinLibs.POSIX.UCRT -e"
+
+  cpp_clang:
+    id: cpp_clang
+    name: "LLVM / Clang"
+    category: compiler
+    description: "LLVM Clang C/C++ compiler toolchain (clang++)."
+    package_manager: winget
+    package_id: "LLVM.LLVM"
+    source: winget
+    version: "latest"
+    estimated_disk_mb: 850
+    requires_admin: true
+    dependencies: []
+    install_commands:
+      windows:
+        - ["winget", "install", "--id", "LLVM.LLVM", "-e", "--accept-package-agreements", "--accept-source-agreements"]
+      linux:
+        - ["sudo", "apt-get", "install", "-y", "clang"]
+      macos:
+        - ["brew", "install", "llvm"]
+    verify_commands:
+      windows:
+        - ["clang++", "--version"]
+    rollback_guidance: "Uninstall via Windows Settings > Apps > LLVM or run: winget uninstall --id LLVM.LLVM -e"
+
+  cpp_msvc:
+    id: cpp_msvc
+    name: "Visual Studio 2022 Build Tools (MSVC)"
+    category: compiler
+    description: "Microsoft C++ compiler toolchain (cl.exe) and Windows SDK."
+    package_manager: winget
+    package_id: "Microsoft.VisualStudio.2022.BuildTools"
+    source: winget
+    version: "2022"
+    estimated_disk_mb: 3200
+    requires_admin: true
+    dependencies: []
+    install_commands:
+      windows:
+        - ["winget", "install", "--id", "Microsoft.VisualStudio.2022.BuildTools", "-e", "--accept-package-agreements", "--accept-source-agreements", "--override", "--quiet --wait --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"]
+    verify_commands:
+      windows:
+        - ["cl"]
+    rollback_guidance: "Open Visual Studio Installer and remove Build Tools 2022, or run: winget uninstall --id Microsoft.VisualStudio.2022.BuildTools -e"
+
+  git:
+    id: git
+    name: "Git for Windows"
+    category: tool
+    description: "Distributed version control system."
+    package_manager: winget
+    package_id: "Git.Git"
+    source: winget
+    version: "latest"
+    estimated_disk_mb: 300
+    requires_admin: true
+    dependencies: []
+    install_commands:
+      windows:
+        - ["winget", "install", "--id", "Git.Git", "-e", "--accept-package-agreements", "--accept-source-agreements"]
+      linux:
+        - ["sudo", "apt-get", "install", "-y", "git"]
+      macos:
+        - ["brew", "install", "git"]
+    verify_commands:
+      windows:
+        - ["git", "--version"]
+    rollback_guidance: "Uninstall via Windows Settings > Apps > Git or run: winget uninstall --id Git.Git -e"
+
+  vscode_ext_python:
+    id: vscode_ext_python
+    name: "VS Code Python Extension"
+    category: extension
+    description: "Official Microsoft Python language support, IntelliSense, linting, and debugging."
+    package_manager: code
+    package_id: "ms-python.python"
+    source: vscode-marketplace
+    version: "latest"
+    estimated_disk_mb: 85
+    requires_admin: false
+    dependencies: ["vscode"]
+    install_commands:
+      windows:
+        - ["code", "--install-extension", "ms-python.python", "--force"]
+      linux:
+        - ["code", "--install-extension", "ms-python.python", "--force"]
+      macos:
+        - ["code", "--install-extension", "ms-python.python", "--force"]
+    verify_commands:
+      windows:
+        - ["code", "--list-extensions"]
+    rollback_guidance: "Run: code --uninstall-extension ms-python.python"
+
+  vscode_ext_java:
+    id: vscode_ext_java
+    name: "VS Code Extension Pack for Java"
+    category: extension
+    description: "Java language support, Maven/Gradle integration, debugger, and test runner."
+    package_manager: code
+    package_id: "vscjava.vscode-java-pack"
+    source: vscode-marketplace
+    version: "latest"
+    estimated_disk_mb: 120
+    requires_admin: false
+    dependencies: ["vscode", "jdk"]
+    install_commands:
+      windows:
+        - ["code", "--install-extension", "vscjava.vscode-java-pack", "--force"]
+      linux:
+        - ["code", "--install-extension", "vscjava.vscode-java-pack", "--force"]
+      macos:
+        - ["code", "--install-extension", "vscjava.vscode-java-pack", "--force"]
+    verify_commands:
+      windows:
+        - ["code", "--list-extensions"]
+    rollback_guidance: "Run: code --uninstall-extension vscjava.vscode-java-pack"
+
+  vscode_ext_cpp:
+    id: vscode_ext_cpp
+    name: "VS Code C/C++ Extension"
+    category: extension
+    description: "Official Microsoft C/C++ IntelliSense, debugging, and code browsing."
+    package_manager: code
+    package_id: "ms-vscode.cpptools"
+    source: vscode-marketplace
+    version: "latest"
+    estimated_disk_mb: 110
+    requires_admin: false
+    dependencies: ["vscode"]
+    install_commands:
+      windows:
+        - ["code", "--install-extension", "ms-vscode.cpptools", "--force"]
+      linux:
+        - ["code", "--install-extension", "ms-vscode.cpptools", "--force"]
+      macos:
+        - ["code", "--install-extension", "ms-vscode.cpptools", "--force"]
+    verify_commands:
+      windows:
+        - ["code", "--list-extensions"]
+    rollback_guidance: "Run: code --uninstall-extension ms-vscode.cpptools"
+
+environments:
+  python:
+    display_name: "Python Development"
+    description: "Python runtime, virtual environment (.venv), requirements.txt, VS Code Python extension, and sample script verification."
+    required_packages: ["python"]
+    ide_packages: ["vscode", "vscode_ext_python"]
+    default_project_name: "python-starter"
+    default_pip_packages: ["requests"]
+
+  java:
+    display_name: "Java Development"
+    description: "Eclipse Temurin JDK 21, JAVA_HOME & PATH configuration, VS Code Java Extension Pack, and sample Java compile & run."
+    required_packages: ["jdk"]
+    ide_packages: ["vscode", "vscode_ext_java"]
+    default_project_name: "java-starter"
+    default_pip_packages: []
+
+  cpp:
+    display_name: "C++ Development"
+    description: "C++ compiler toolchain (GCC/Clang/MSVC), PATH configuration, VS Code C/C++ extension, and sample C++ compile & run."
+    required_packages: ["cpp_gcc"]
+    ide_packages: ["vscode", "vscode_ext_cpp"]
+    default_project_name: "cpp-starter"
+    default_pip_packages: []
+
+  vscode:
+    display_name: "Visual Studio Code"
+    description: "VS Code editor, CLI verification, and workspace settings."
+    required_packages: ["vscode"]
+    ide_packages: []
+    default_project_name: "devsetup-workspace"
+    default_pip_packages: []

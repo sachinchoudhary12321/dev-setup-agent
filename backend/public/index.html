@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevSetup AI — Autonomous Developer Environment Agent</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #14b8a6;
+      --accent-dark: #0f766e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 1.5rem; }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0f766e 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.6rem 2rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .hero h1 { margin: 0; font-size: 1.75rem; }
+    .hero p { margin: 0.35rem 0 0; color: #cbd5e1; }
+    .links { display: flex; gap: 0.65rem; flex-wrap: wrap; }
+    .btn {
+      background: var(--accent);
+      color: #042f2e;
+      border: none;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.15rem 1.25rem;
+    }
+    .card h2 { margin-top: 0; font-size: 1.1rem; }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-ok { background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+    .badge-miss { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
+    input, textarea, select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.8rem;
+      font-family: inherit;
+      margin-bottom: 0.75rem;
+    }
+    pre {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+    }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .step-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      margin-bottom: 0.6rem;
+      background: rgba(15, 23, 42, 0.55);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div>
+        <h1>🛠️ DevSetup AI</h1>
+        <p>Autonomous Developer Environment Setup Agent · FastAPI + LangGraph + Groq</p>
+      </div>
+      <div class="links">
+        <a class="btn btn-secondary" href="/docs" target="_blank">Swagger API Docs</a>
+        <a class="btn btn-secondary" href="https://dev-setup-agent-aypbvnao5cr3sbxrgejc5v.streamlit.app/" target="_blank">Streamlit Cloud UI</a>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. System Health & Runtime</h2>
+        <div id="healthBox" class="muted">Loading /health...</div>
+        <div style="margin-top: 0.85rem;">
+          <button class="btn btn-secondary" onclick="runScan()">🔍 Scan Environment</button>
+        </div>
+        <div id="scanBox" style="margin-top: 0.9rem;"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. AI Requirement Planner</h2>
+        <p class="muted">Describe what you want to build (Python, Java, C++, VS Code) to generate an allowlisted plan.</p>
+        <textarea id="promptInput" rows="3" placeholder="I want to start Python development using VS Code."></textarea>
+        <button class="btn" onclick="generatePlan()">📋 Analyze & Generate Plan</button>
+      </div>
+    </div>
+
+    <div class="card" id="planCard" style="display:none; margin-bottom: 1.25rem;">
+      <h2>3. Human Approval Gate</h2>
+      <div id="planDetails"></div>
+      <div style="display:flex; gap:0.75rem; margin-top:0.9rem; flex-wrap:wrap;">
+        <button class="btn" id="approveBtn" onclick="approvePlan()">✅ Approve & Execute Plan</button>
+        <button class="btn btn-danger" id="rejectBtn" onclick="rejectPlan()">❌ Reject Plan</button>
+      </div>
+      <div id="actionStatus" style="margin-top: 0.9rem;"></div>
+    </div>
+
+    <div class="card">
+      <h2>4. Allowlisted Software Catalog</h2>
+      <div id="catalogBox" class="muted">Loading catalog...</div>
+    </div>
+  </div>
+
+  <script>
+    let currentPlan = null;
+
+    async function loadHealth() {
+      const res = await fetch('/health');
+      const data = await res.json();
+      document.getElementById('healthBox').innerHTML = `
+        <div><span class="badge badge-ok">${data.status.toUpperCase()}</span> OS: <code>${data.target_os}</code></div>
+        <div class="muted" style="margin-top:0.4rem;">
+          Model: <code>${data.groq_model}</code> · Groq Key: <b>${data.groq_api_key_configured ? 'Configured' : 'Fallback Mode'}</b> · DB: <b>${data.database_connected}</b>
+        </div>`;
+    }
+
+    async function loadCatalog() {
+      const res = await fetch('/setup/catalog');
+      const items = await res.json();
+      document.getElementById('catalogBox').innerHTML = items.map(p => `
+        <div class="step-row">
+          <strong>${p.name}</strong> <code>${p.package_id}</code>
+          <span class="badge badge-ok">${p.source}</span>
+          <div class="muted">${p.description} (${p.estimated_disk_mb} MB)</div>
+        </div>`).join('');
+    }
+
+    async function runScan() {
+      const box = document.getElementById('scanBox');
+      box.innerHTML = '<span class="muted">Scanning...</span>';
+      const res = await fetch('/setup/scan');
+      const scan = await res.json();
+      box.innerHTML = `<div class="muted" style="margin-bottom:0.5rem;">Installed: <b>${scan.installed_count}</b> · Missing: <b>${scan.missing_count}</b> · Free Disk: <b>${scan.disk_free_gb} GB</b></div>` +
+        scan.items.map(i => `
+          <div style="display:flex;justify-content:space-between;padding:0.25rem 0;border-bottom:1px solid rgba(148,163,184,0.1);">
+            <span>${i.name}</span>
+            <span class="badge ${i.installed ? 'badge-ok' : 'badge-miss'}">${i.installed ? (i.version || 'Installed') : 'Missing'}</span>
+          </div>`).join('');
+    }
+
+    async function generatePlan() {
+      const prompt = document.getElementById('promptInput').value.trim() || 'I want to start Python development using VS Code.';
+      const res = await fetch('/setup/plan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_request: prompt })
+      });
+      currentPlan = await res.json();
+      const card = document.getElementById('planCard');
+      card.style.display = 'block';
+      document.getElementById('actionStatus').innerHTML = '';
+      document.getElementById('planDetails').innerHTML = `
+        <p><strong>Plan ID:</strong> <code>${currentPlan.plan_id}</code> · <strong>Status:</strong> <code>${currentPlan.status}</code></p>
+        <p>${currentPlan.summary}</p>
+        <p class="muted">Environments: <code>${currentPlan.environments.join(', ')}</code> · Estimated Disk: <b>${currentPlan.total_estimated_disk_mb} MB</b></p>
+        ${currentPlan.steps.map(s => `
+          <div class="step-row">
+            <b>Step ${s.step_number}: ${s.software_name}</b> (<code>${s.package_id}</code>) — <span class="badge ${s.action === 'already_installed' ? 'badge-ok' : 'badge-miss'}">${s.action}</span>
+            <div class="muted"><code>${s.command_preview}</code></div>
+          </div>`).join('')}
+      `;
+    }
+
+    async function approvePlan() {
+      if (!currentPlan) return;
+      const res = await fetch(`/setup/approve/${currentPlan.plan_id}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ approved_by: 'vercel_web_user', expected_checksum: currentPlan.plan_checksum, execute_now: false })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        document.getElementById('actionStatus').innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+        return;
+      }
+      const statusRes = await fetch(`/setup/status/${data.job_id}`);
+      const job = await statusRes.json();
+      document.getElementById('actionStatus').innerHTML = `<pre>${JSON.stringify(job, null, 2)}</pre>`;
+    }
+
+    async function rejectPlan() {
+      if (!currentPlan) return;
+      const res = await fetch(`/setup/reject/${currentPlan.plan_id}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason: 'Rejected in web dashboard' })
+      });
+      const data = await res.json();
+      document.getElementById('actionStatus').innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+    }
+
+    loadHealth();
+    loadCatalog();
+  </script>
+</body>
+</html>

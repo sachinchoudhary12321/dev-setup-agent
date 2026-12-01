@@ -3,15 +3,16 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from app.api.routes.setup import get_orchestrator, router as setup_router
 from app.core.catalog import get_catalog
 from app.core.command_runner import configure_file_logging
-from app.core.config import get_settings
+from app.core.config import BACKEND_ROOT, get_settings
 from app.database.db import init_db
 from app.models.schemas import ErrorResponse, HealthResponse
 
@@ -38,11 +39,18 @@ def create_app() -> FastAPI:
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://localhost:8501", "http://127.0.0.1:8501"],
-        allow_credentials=True,
+        allow_origins=["*"],
+        allow_credentials=False,
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @app.get("/", include_in_schema=False)
+    def serve_dashboard():
+        index_file = BACKEND_ROOT / "public" / "index.html"
+        if index_file.exists():
+            return FileResponse(index_file, media_type="text/html")
+        return JSONResponse({"app": settings.app_name, "docs": "/docs", "health": "/health"})
 
     @app.exception_handler(Exception)
     async def unhandled_exception_handler(_request: Request, exc: Exception) -> JSONResponse:

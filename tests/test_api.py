@@ -55,6 +55,10 @@ def _build_test_client(tmp_path: Path, monkeypatch=None) -> tuple[TestClient, Se
 
 def test_health_and_catalog_endpoints(tmp_path: Path) -> None:
     client, _ = _build_test_client(tmp_path)
+    root = client.get("/")
+    assert root.status_code == 200
+    assert "DevSetup AI" in root.text
+
     health = client.get("/health")
     assert health.status_code == 200
     body = health.json()
